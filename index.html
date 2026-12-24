@@ -68,6 +68,7 @@
     padding:18px 0;border-bottom:1px solid var(--ligne);
   }
   .pilier-ligne:first-of-type{border-top:1px solid var(--ligne);margin-top:16px}
+  .piliers-apercu .pilier-ligne:last-child{border-bottom:none;padding-bottom:6px}
   .pilier-num{font-family:"Anton",sans-serif;font-size:20px;color:var(--sauge);line-height:1.3;min-width:34px}
   .pilier-ligne h3{margin:0 0 2px;font-size:16px;font-weight:600;color:var(--vert)}
   .pilier-ligne p{margin:0;font-size:14.5px}
@@ -228,7 +229,11 @@
     font-size:14px;color:var(--sauge-fonce);text-decoration:underline;text-underline-offset:4px;
   }
 
-  footer{border-top:1px solid var(--ligne);margin-top:64px;padding-top:22px;font-size:13px;color:var(--sauge-fonce);line-height:1.7}
+  footer{
+    border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne);
+    margin-top:40px;padding:18px 0;font-size:13px;color:var(--sauge-fonce);line-height:1.7;
+  }
+  footer p{margin:0}
 
   @media (max-width:560px){
     .accroche .bien-etre{display:block}
