@@ -405,7 +405,7 @@
       <p>Télécharge ton PDF avec ton score, ton point n°&nbsp;1, ton action sous 7 jours et tes 12 réponses. Et si tu veux, envoie-le-moi directement, sans rendez-vous : je le lirai et je te répondrai.</p>
       <button class="cta-principal cta-pdf" id="btn-pdf" type="button">Télécharger mon PDF</button>
       <button class="cta-principal cta-envoyer" id="btn-envoyer" type="button">Envoyer à Estelle</button>
-      <p class="cta-note">«&nbsp;Envoyer à Estelle&nbsp;» télécharge ton PDF et ouvre ton mail vers contact@boosttaboite.fr, message déjà prêt : il ne te reste qu’à joindre le PDF.</p>
+      <p class="cta-note">«&nbsp;Envoyer à Estelle&nbsp;» télécharge ton PDF et ouvre ton mail vers contact@boosttaboite.fr, avec tout ton diagnostic déjà écrit dedans : il ne te reste qu’à joindre le PDF.</p>
       <p class="garder-statut" id="garder-statut" aria-live="polite"></p>
     </section>
 
@@ -1027,22 +1027,72 @@
     }).then(function(){ boutonsPdfActifs(true); });
   });
 
+  /* Mail complet pour Estelle : résumé, piliers, point bloquant,
+     action 7 jours et les 12 réponses, même sans la pièce jointe. */
+  function texteMailDiagnostic(){
+    var date = resultat.date.toLocaleDateString("fr-FR", {
+      day:"numeric", month:"long", year:"numeric"
+    });
+    var lignes = [
+      "Bonjour Estelle,",
+      "",
+      "Je viens de faire ton diagnostic rentabilité, je te l’envoie sans rendez-vous.",
+      "",
+      "— RÉSUMÉ —",
+      "Prénom : " + prenom,
+      "Métier : " + metier.nom + " (" + metier.detail + ")",
+      "Date du diagnostic : " + date,
+      "Score : " + resultat.total + " / 24",
+      "Piliers : " + PILIERS.map(function(pilier, i){
+        return pilier.court + " " + resultat.notes[i] + "/8";
+      }).join(" · "),
+      "Verdict : " + resultat.verdict.titre,
+      resultat.verdict.detail,
+      "",
+      "Point n° 1 qui bloque : " + resultat.bloquant.court + " — " + resultat.bloquant.point.titre,
+      personnaliser(resultat.bloquant.point.texte),
+      "",
+      "Action sous 7 jours : " + resultat.bloquant.action.titre,
+      majuscule(personnaliser(resultat.bloquant.action.texte)),
+      "",
+      "— MES 3 PILIERS —"
+    ];
+    PILIERS.forEach(function(pilier, i){
+      lignes.push(
+        pilier.court + " : " + resultat.notes[i] + " / 8" +
+        (i === resultat.indexBloquant ? "  ← point n° 1 qui bloque" : "")
+      );
+      lignes.push(pilier.lecture[niveau(resultat.notes[i])]);
+      lignes.push("");
+    });
+    lignes.push("— MES 12 RÉPONSES —");
+    PILIERS.forEach(function(pilier, i){
+      lignes.push("");
+      lignes.push((i + 1) + ". " + pilier.court + " — " + resultat.notes[i] + " / 8");
+      pilier.questions.forEach(function(question, j){
+        var index = i * 4 + j;
+        lignes.push("Q" + (index + 1) + ". " + majuscule(personnaliser(question.texte)));
+        lignes.push("→ " + reponses[index].texte + " (" + reponses[index].score + " / 2)");
+      });
+    });
+    lignes.push(
+      "",
+      "Je joins aussi mon PDF complet en pièce jointe.",
+      "",
+      "Merci,",
+      prenom
+    );
+    return lignes.join("\n");
+  }
+
   $("btn-envoyer").addEventListener("click", function(){
     if(!resultat) return;
     boutonsPdfActifs(false);
     $("garder-statut").textContent = "Je prépare ton PDF, puis j’ouvre ton mail…";
     telechargerPdf().then(function(){
-      var sujet = "Mon diagnostic rentabilité — " + prenom + " (" + metier.nom + ")";
-      var corps =
-        "Bonjour Estelle,\n\n" +
-        "Je viens de faire ton diagnostic rentabilité, je te l’envoie sans rendez-vous.\n\n" +
-        "Prénom : " + prenom + "\n" +
-        "Métier : " + metier.nom + "\n" +
-        "Mon score : " + resultat.total + " / 24\n" +
-        "Mon point n° 1 qui bloque : " + resultat.bloquant.court + " — " + resultat.bloquant.point.titre + "\n" +
-        "Mon action sous 7 jours : " + resultat.bloquant.action.titre + "\n\n" +
-        "Je joins mon PDF complet en pièce jointe.\n\n" +
-        "Merci,\n" + prenom;
+      var sujet = "Diagnostic rentabilité — " + prenom + " (" + metier.nom + ") — " +
+        resultat.total + "/24 — " + resultat.bloquant.court;
+      var corps = texteMailDiagnostic();
       $("garder-statut").textContent = "Ton PDF est téléchargé et ton mail s’ouvre : joins le PDF, puis envoie. Je te répondrai, " + prenom + ".";
       setTimeout(function(){
         window.location.href = "mailto:contact@boosttaboite.fr?subject=" +
