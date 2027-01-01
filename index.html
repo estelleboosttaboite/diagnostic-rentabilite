@@ -612,6 +612,9 @@
   }
   $("prenom").addEventListener("input", majCta);
   $("email").addEventListener("input", majCta);
+  $("prenom").addEventListener("change", majCta);
+  $("email").addEventListener("change", majCta);
+  setInterval(majCta, 500);
 
   var zoneMetiers = $("metiers");
   METIERS.forEach(function(m){
