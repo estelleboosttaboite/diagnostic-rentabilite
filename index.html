@@ -1050,16 +1050,16 @@
     donnees.append("EMAIL", email);
     donnees.append("PRENOM", prenom);
     donnees.append("SCORE_DIAGNOSTIC", String(resultat.total));
-    donnees.append("POINT_N1", resultat.bloquant.point.titre);
-    donnees.append("ACTION_7_JOURS", resultat.bloquant.action.titre + " — " + majuscule(personnaliser(resultat.bloquant.action.texte)));
+    donnees.append("POINT_N1", resultat.bloquant.point.titre.slice(0,190));
+    donnees.append("ACTION_7_JOURS", (resultat.bloquant.action.titre + " — " + majuscule(personnaliser(resultat.bloquant.action.texte))).slice(0,190));
     donnees.append("PILIER_RENTABILITE", String(resultat.notes[0]));
     donnees.append("PILIER_TRESORERIE", String(resultat.notes[1]));
     donnees.append("PILIER_POSTURE", String(resultat.notes[2]));
     donnees.append("email_address_check", "");
     donnees.append("locale", "fr");
-    donnees.append("LECTURE_RENTABILITE", PILIERS[0].lecture[niveau(resultat.notes[0])]);
-    donnees.append("LECTURE_TRESORERIE", PILIERS[1].lecture[niveau(resultat.notes[1])]);
-    donnees.append("LECTURE_POSTURE", PILIERS[2].lecture[niveau(resultat.notes[2])]);
+    donnees.append("LECTURE_RENTABILITE", PILIERS[0].lecture[niveau(resultat.notes[0])].slice(0,190));
+    donnees.append("LECTURE_TRESORERIE", PILIERS[1].lecture[niveau(resultat.notes[1])].slice(0,190));
+    donnees.append("LECTURE_POSTURE", PILIERS[2].lecture[niveau(resultat.notes[2])].slice(0,190));
     donnees.append("SOURCE_LEAD_MAGNET", "diagnostic-rentabilite");
     fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}).then(function(){
       $("garder-statut").textContent = "C’est envoyé, " + prenom + ". Confirme ton adresse dans le mail que tu vas recevoir, puis ton compte rendu arrive. Pense à regarder tes spams ou promotions.";
