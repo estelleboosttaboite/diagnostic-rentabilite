@@ -1034,7 +1034,7 @@
     $("btn-envoyer").disabled = !actifs;
   }
 
-function envoyerBrevo(donnees){
+function fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}){
   return new Promise(function(resolve){
     var cadre=document.createElement("iframe"); cadre.name="brevo-cadre"; cadre.style.display="none"; document.body.appendChild(cadre);
     var formulaire=document.createElement("form"); formulaire.method="POST"; formulaire.action=BREVO_FORM_URL; formulaire.target="brevo-cadre"; formulaire.style.display="none";
@@ -1062,8 +1062,11 @@ function envoyerBrevo(donnees){
     donnees.append("PILIER_POSTURE", String(resultat.notes[2]));
     donnees.append("email_address_check", "");
     donnees.append("locale", "fr");
+    donnees.append("LECTURE_RENTABILITE", PILIERS[0].lecture[niveau(resultat.notes[0])]);
+    donnees.append("LECTURE_TRESORERIE", PILIERS[1].lecture[niveau(resultat.notes[1])]);
+    donnees.append("LECTURE_POSTURE", PILIERS[2].lecture[niveau(resultat.notes[2])]);
     donnees.append("SOURCE_LEAD_MAGNET", "diagnostic-rentabilite");
-    envoyerBrevo(donnees).then(function(){
+    fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}).then(function(){
       $("garder-statut").textContent = "C’est envoyé, " + prenom + ". Confirme ton adresse dans le mail que tu vas recevoir, puis ton compte rendu arrive. Pense à regarder tes spams ou promotions.";
     }).catch(function(){
       $("garder-statut").textContent = "L’envoi n’a pas pu se faire. Réessaie dans un instant.";
