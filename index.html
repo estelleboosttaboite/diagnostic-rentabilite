@@ -285,11 +285,6 @@
 .metier-btn,input{border-radius:16px}
 .logo{width:clamp(110px,30vw,140px);height:auto;border-radius:0}
 .photo-estelle{border-radius:200px 200px 22px 22px !important}
-
-/* vert foncé sur les mots forts, comme sur le site (31/12/2026) */
-h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-ligne h3,p.accroche{color:#113937 !important}
-/* écran des questions : pilier, compteur et numéro en vert foncé */
-.progression-meta,.progression-meta span,.progression-meta .bloc-nom,.q-num{color:#113937 !important;font-weight:600 !important}
 </style>
 </head>
 <body>
@@ -314,11 +309,19 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
         <label for="prenom">D’abord, c’est quoi ton prénom&nbsp;?</label>
         <input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="40" placeholder="Ton prénom">
       </div>
+      <div class="prenom-champ">
+        <label for="email">Ton adresse mail, pour recevoir ton résultat</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="prenom@tonentreprise.fr">
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 24px;font-size:14px;line-height:1.45;color:var(--vert)">
+        <input id="consentement-mails" type="checkbox" style="margin-top:3px">
+        <span>Oui, je veux aussi recevoir les conseils d’Estelle par mail pour comprendre mes chiffres et grandir en dirigeante. Je peux me désinscrire à tout moment.</span>
+      </label>
       <p class="question-metier">Et c’est quoi ton métier&nbsp;?</p>
       <p class="aide">Les questions s’adaptent à ton quotidien, promis, pas de langage de comptable.</p>
       <div class="metiers" id="metiers" role="group" aria-label="Choisis ton métier"></div>
       <button class="cta-principal" id="btn-commencer" disabled>Écris ton prénom pour commencer</button>
-      <p class="cta-note">Gratuit, sans inscription. Ton résultat s’affiche tout de suite, et tu pourras le télécharger en PDF.</p>
+      <p class="cta-note">Gratuit. Ton résultat s’affiche tout de suite, tu pourras le télécharger en PDF et le recevoir par mail.</p>
     </section>
 
     <section class="appel-accueil">
@@ -407,10 +410,10 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
 
     <section class="garder">
       <h2>Garde ton diagnostic, <span id="garder-prenom"></span></h2>
-      <p>Télécharge ton PDF avec ton score, ton point n°&nbsp;1, ton action sous 7 jours et tes 12 réponses. Et si tu veux, envoie-le-moi directement, sans rendez-vous : je le lirai et je te répondrai.</p>
-      <button class="cta-principal cta-pdf" id="btn-pdf" type="button">Télécharger mon PDF</button>
-      <button class="cta-principal cta-envoyer" id="btn-envoyer" type="button">Envoyer à Estelle</button>
-      <p class="cta-note">«&nbsp;Envoyer à Estelle&nbsp;» télécharge ton PDF et ouvre ton mail vers contact@boosttaboite.fr, avec tout ton diagnostic déjà écrit dedans : il ne te reste qu’à joindre le PDF.</p>
+      <p>Valide ton adresse mail et reçois ton compte rendu complet : ton score, ton point n°&nbsp;1, ton action sous 7 jours et tes 12 réponses, dans la DA Boost ta boîte.</p>
+      <button class="cta-principal cta-pdf" id="btn-pdf" type="button">Je veux mon résultat par mail</button>
+      <button class="cta-principal cta-envoyer" id="btn-envoyer" type="button" hidden>Envoyer à Estelle</button>
+      <p class="cta-note">Ton compte rendu arrive par mail. Si tu ne le vois pas dans deux minutes, regarde dans tes spams ou promotions.</p>
       <p class="garder-statut" id="garder-statut" aria-live="polite"></p>
     </section>
 
@@ -570,6 +573,9 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
   /* ---------- État ---------- */
   var metier = null;
   var prenom = "";
+  var email = "";
+  var consentementMails = false;
+  var BREVO_FORM_URL = "https://5beecec0.sibforms.com/serve/MUIFAONQy24sUyznosOhtYjqlUdWShJFyHnym9wm0CxdEgXCX9f3Idaz2mNG_xAy6X3KlVgnLgiGEulnRriRVIQwAajX2AqlQcWHA1N4vzsiFp479yJJZVZAXcceqz-WXKD2uL8aCn8luTkCvfFwC4QTgJ5KSvFA33dcRlCdvZy9JqNYDj_yKgDVsMjr9iAUcaPHpJqELSLTAgbNHg==";
   var reponses = [];           // 12 réponses {score, texte}, dans l’ordre
   var etape = 0;               // 0..11, les 12 questions s’enchaînent sans pause
   var resultat = null;         // rempli à l’écran résultat, sert au PDF et au mail
@@ -588,9 +594,13 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
   function majCta(){
     var cta = $("btn-commencer");
     prenom = $("prenom").value.trim();
+    email = $("email").value.trim();
     if(!prenom){
       cta.disabled = true;
       cta.textContent = "Écris ton prénom pour commencer";
+    } else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      cta.disabled = true;
+      cta.textContent = "Écris ton adresse mail pour recevoir ton résultat";
     } else if(!metier){
       cta.disabled = true;
       cta.textContent = "Choisis ton métier pour commencer";
@@ -600,6 +610,7 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
     }
   }
   $("prenom").addEventListener("input", majCta);
+  $("email").addEventListener("input", majCta);
 
   var zoneMetiers = $("metiers");
   METIERS.forEach(function(m){
@@ -623,7 +634,16 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
 
   $("btn-commencer").addEventListener("click", function(){
     prenom = $("prenom").value.trim();
-    if(!metier || !prenom) return;
+    email = $("email").value.trim();
+    consentementMails = $("consentement-mails").checked;
+    if(!metier || !prenom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    if(BREVO_FORM_URL && consentementMails){
+      var donnees = new FormData();
+      donnees.append("PRENOM", prenom);
+      donnees.append("EMAIL", email);
+      donnees.append("SOURCE", "diagnostic-rentabilite");
+      fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}).catch(function(){});
+    }
     reponses = []; etape = 0; resultat = null;
     ecranIntro.hidden = true; ecranResultat.hidden = true; ecranParcours.hidden = false;
     $("pied").hidden = true;
@@ -1023,12 +1043,28 @@ h1 .reste,h1 em,.accroche strong,.sous strong,.appel-accueil strong,.pilier-lign
 
   $("btn-pdf").addEventListener("click", function(){
     if(!resultat) return;
+    if(!$("consentement-mails").checked){
+      $("garder-statut").textContent = "Coche la case au début du diagnostic pour recevoir ton résultat par mail.";
+      return;
+    }
     boutonsPdfActifs(false);
-    $("garder-statut").textContent = "Je prépare ton PDF…";
-    telechargerPdf().then(function(){
-      $("garder-statut").textContent = "Ton PDF est téléchargé, " + prenom + ". Garde-le dans un coin de ta tête.";
+    $("garder-statut").textContent = "Je t’envoie ton résultat par mail…";
+    var donnees = new FormData();
+    donnees.append("EMAIL", email);
+    donnees.append("PRENOM", prenom);
+    donnees.append("SCORE_DIAGNOSTIC", String(resultat.total));
+    donnees.append("POINT_N1", resultat.bloquant.point.titre);
+    donnees.append("ACTION_7_JOURS", resultat.bloquant.action.titre + " — " + majuscule(personnaliser(resultat.bloquant.action.texte)));
+    donnees.append("PILIER_RENTABILITE", String(resultat.notes[0]));
+    donnees.append("PILIER_TRESORERIE", String(resultat.notes[1]));
+    donnees.append("PILIER_POSTURE", String(resultat.notes[2]));
+    donnees.append("email_address_check", "");
+    donnees.append("locale", "fr");
+    donnees.append("SOURCE_LEAD_MAGNET", "diagnostic-rentabilite");
+    fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}).then(function(){
+      $("garder-statut").textContent = "C’est envoyé, " + prenom + ". Confirme ton adresse dans le mail que tu vas recevoir, puis ton compte rendu arrive. Pense à regarder tes spams ou promotions.";
     }).catch(function(){
-      $("garder-statut").textContent = "Le PDF n’a pas pu se préparer. Réessaie dans un instant.";
+      $("garder-statut").textContent = "L’envoi n’a pas pu se faire. Réessaie dans un instant.";
     }).then(function(){ boutonsPdfActifs(true); });
   });
 
