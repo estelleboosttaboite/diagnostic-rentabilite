@@ -637,13 +637,6 @@
     email = $("email").value.trim();
     consentementMails = $("consentement-mails").checked;
     if(!metier || !prenom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-    if(BREVO_FORM_URL && consentementMails){
-      var donnees = new FormData();
-      donnees.append("PRENOM", prenom);
-      donnees.append("EMAIL", email);
-      donnees.append("SOURCE", "diagnostic-rentabilite");
-      fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}).catch(function(){});
-    }
     reponses = []; etape = 0; resultat = null;
     ecranIntro.hidden = true; ecranResultat.hidden = true; ecranParcours.hidden = false;
     $("pied").hidden = true;
