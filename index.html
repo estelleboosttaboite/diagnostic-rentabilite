@@ -1038,15 +1038,6 @@
     $("btn-envoyer").disabled = !actifs;
   }
 
-function fetch(BREVO_FORM_URL, {method:"POST", body:donnees, mode:"no-cors"}){
-  return new Promise(function(resolve){
-    var cadre=document.createElement("iframe"); cadre.name="brevo-cadre"; cadre.style.display="none"; document.body.appendChild(cadre);
-    var formulaire=document.createElement("form"); formulaire.method="POST"; formulaire.action=BREVO_FORM_URL; formulaire.target="brevo-cadre"; formulaire.style.display="none";
-    donnees.forEach(function(valeur,nom){ var champ=document.createElement("input"); champ.type="hidden"; champ.name=nom; champ.value=valeur; formulaire.appendChild(champ); });
-    document.body.appendChild(formulaire); formulaire.submit();
-    setTimeout(function(){ formulaire.remove(); cadre.remove(); resolve(); },2500);
-  });
-}
   $("btn-pdf").addEventListener("click", function(){
     if(!resultat) return;
     if(!$("consentement-mails").checked){
